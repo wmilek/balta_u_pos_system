@@ -6,6 +6,8 @@ stack. It runs on the nRF5340-DK and on `native_sim`, and is operated through a
 full-screen text interface in a serial terminal such as `picocom`.
 
 **Status: design stage, no code yet.** The design is in [`DESIGN.md`](DESIGN.md).
+It builds on the baltadb branch `claude/gallant-ramanujan-pg7vuj`, which adds the
+`seq` container.
 
 Planned features:
 
