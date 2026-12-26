@@ -1,0 +1,46 @@
+# SPDX-License-Identifier: Apache-2.0
+
+mainmenu "POS on baltadb"
+
+menu "POS"
+
+rsource "Kconfig.pos"
+
+config POS_AUTO_LOGOUT_S
+	int "Seconds without input before the operator is logged out"
+	default 300
+	range 10 86400
+	help
+	  With items on the open receipt the screen is locked instead, so the
+	  receipt is not lost.
+
+config POS_UI_STACK_SIZE
+	int "Stack of the UI thread, which also runs all storage calls"
+	default 12288
+
+config POS_SCANNER_UART
+	bool "Serial barcode scanner"
+	default y if $(dt_alias_enabled,pos-scanner)
+	depends on SERIAL
+	select UART_INTERRUPT_DRIVEN
+	help
+	  Read barcodes from the UART the devicetree alias "pos-scanner" names.
+	  A USB scanner that acts as a keyboard needs none of this.
+
+config POS_SCANNER_PREFIX
+	string "Text the scanner sends before a code"
+	depends on POS_SCANNER_UART
+	default ""
+
+config POS_SCANNER_SUFFIX
+	string "Text the scanner sends after a code, before the line end"
+	depends on POS_SCANNER_UART
+	default ""
+
+endmenu
+
+# Before Kconfig.zephyr, because the first default a symbol gets wins.
+config SHELL_PROMPT_UART
+	default "pos:~$ "
+
+source "Kconfig.zephyr"

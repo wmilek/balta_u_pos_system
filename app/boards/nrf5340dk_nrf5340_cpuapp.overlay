@@ -1,0 +1,44 @@
+/*
+ * SPDX-License-Identifier: Apache-2.0
+ *
+ * The store takes the whole external MX25R64 (8 MiB, 64 KB erase blocks).
+ */
+
+/ {
+	aliases {
+		pos-scanner = &uart1;
+	};
+};
+
+/*
+ * The barcode scanner: UART1 on the Arduino header, RX on D0 (P1.00), TX on
+ * D1 (P1.01). By default the board hands these pins to the network core, and
+ * the Arduino I2C uses the same peripheral as UART1.
+ */
+&gpio_fwd {
+	status = "disabled";
+};
+
+&i2c1 {
+	status = "disabled";
+};
+
+&uart1 {
+	status = "okay";
+	current-speed = <9600>;
+};
+
+/delete-node/ &storage_partition;
+
+&mx25r64 {
+	partitions {
+		compatible = "fixed-partitions";
+		#address-cells = <1>;
+		#size-cells = <1>;
+
+		storage_partition: partition@0 {
+			label = "storage";
+			reg = <0x00000000 0x00800000>;
+		};
+	};
+};

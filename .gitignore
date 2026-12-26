@@ -1,0 +1,5 @@
+build*/
+twister-out*/
+flash.bin
+*.bin
+__pycache__/

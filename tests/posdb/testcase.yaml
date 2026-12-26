@@ -1,0 +1,15 @@
+common:
+  tags: [pos, storage]
+  platform_allow: [native_sim]
+  integration_platforms: [native_sim]
+tests:
+  # Limits small enough to reach.
+  pos.posdb.small_limits:
+    extra_configs:
+      - CONFIG_POS_RECEIPTS_PER_PERIOD=20
+      - CONFIG_POS_JOURNAL_BUDGET_KB=8
+      - CONFIG_POS_ZREPORTS_MAX=9
+      - CONFIG_POS_AUDIT_KB=4
+  # The limits of the application.
+  pos.posdb.app_limits:
+    timeout: 300
