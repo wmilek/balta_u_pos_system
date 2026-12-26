@@ -331,6 +331,22 @@ ZTEST(barcode, test_normalize)
 		      -EINVAL);
 }
 
+ZTEST(barcode, test_scanner_text)
+{
+	char s[24];
+
+	strcpy(s, "]E04006381333931#");
+	pos_scan_strip(s, "]E0", "#");
+	zassert_str_equal(s, "4006381333931");
+	pos_scan_strip(s, "]E0", "#");
+	zassert_str_equal(s, "4006381333931");
+	pos_scan_strip(s, "", "");
+	zassert_str_equal(s, "4006381333931");
+	strcpy(s, "#");
+	pos_scan_strip(s, "#", "#");
+	zassert_str_equal(s, "");
+}
+
 /* -- operators ------------------------------------------------------------ */
 
 ZTEST_SUITE(auth, NULL, NULL, NULL, NULL, NULL);

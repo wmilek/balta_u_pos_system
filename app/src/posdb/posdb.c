@@ -59,6 +59,7 @@ static struct {
 	bool audit_open;
 	logring_t audit;
 	/* the open journal */
+	uint32_t capacity;
 	uint32_t n_receipts;
 	uint32_t bytes;
 	uint32_t last_time;
@@ -185,7 +186,7 @@ static int period_advance(const struct zrecord *z)
 /* Bring the open period to a consistent state, whatever was interrupted. */
 static int period_open(void)
 {
-	struct seq_info info;
+	struct seq_info info = { 0 };
 	int rc;
 
 	/* Closing stopped after step 1: this period's Z report is stored. */
@@ -210,7 +211,9 @@ static int period_open(void)
 		};
 
 		rc = seq->create(db.sb.journal, &cfg);
+		info.capacity = cfg.max_elems;
 	}
+	db.capacity = info.capacity;
 	return rc != 0 ? rc : journal_load();
 }
 
@@ -993,10 +996,8 @@ void posdb_period(struct posdb_period *out)
 	};
 }
 
-int posdb_receipt_add(struct pos_receipt *r)
+int posdb_receipt_check(void)
 {
-	uint32_t index = 0, n;
-	size_t len;
 	int rc;
 
 	if (!db.open) {
@@ -1006,8 +1007,18 @@ int posdb_receipt_add(struct pos_receipt *r)
 	if (rc != 0) {
 		return rc;
 	}
-	if (db.bytes >= BUDGET) {
-		return -EDQUOT;
+	return db.n_receipts >= db.capacity || db.bytes >= BUDGET ? -EDQUOT : 0;
+}
+
+int posdb_receipt_add(struct pos_receipt *r)
+{
+	uint32_t index = 0, n;
+	size_t len;
+	int rc;
+
+	rc = posdb_receipt_check();
+	if (rc != 0) {
+		return rc;
 	}
 	/* Normally done while idle. Here only if nobody ever pauses, and one
 	 * step frees more receipts than this adds. */
@@ -1023,9 +1034,6 @@ int posdb_receipt_add(struct pos_receipt *r)
 		return rc;
 	}
 	rc = seq->append(db.sb.journal, rec, len, &index);
-	if (rc == -EFBIG) {
-		return -EDQUOT;
-	}
 	if (rc != 0) {
 		/* Did it get there all the same? Asking the operator to sell
 		 * it again would then double it. */

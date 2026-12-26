@@ -46,3 +46,16 @@ int pos_barcode_normalize(const char *in, char out[POS_BARCODE_MAX + 1])
 	memmove(out, in, n + 1);
 	return 0;
 }
+
+void pos_scan_strip(char *code, const char *prefix, const char *suffix)
+{
+	size_t n = strlen(code), np = strlen(prefix), ns = strlen(suffix);
+
+	if (ns > 0 && n >= ns && strcmp(code + n - ns, suffix) == 0) {
+		n -= ns;
+		code[n] = '\0';
+	}
+	if (np > 0 && strncmp(code, prefix, np) == 0) {
+		memmove(code, code + np, n - np + 1);
+	}
+}

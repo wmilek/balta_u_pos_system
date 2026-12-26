@@ -14,10 +14,6 @@ config POS_AUTO_LOGOUT_S
 	  With items on the open receipt the screen is locked instead, so the
 	  receipt is not lost.
 
-config POS_UI_STACK_SIZE
-	int "Stack of the UI thread, which also runs all storage calls"
-	default 12288
-
 config POS_SCANNER_UART
 	bool "Serial barcode scanner"
 	default y if $(dt_alias_enabled,pos-scanner)

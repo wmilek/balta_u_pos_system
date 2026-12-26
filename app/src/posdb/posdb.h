@@ -109,6 +109,10 @@ struct posdb_period {
 
 void posdb_period(struct posdb_period *out);
 
+/** 0 if the open period takes one more receipt, of any size. -EDQUOT if it is
+ *  full. To be asked before selling, so that no receipt gets stuck. */
+int posdb_receipt_check(void);
+
 /**
  * @brief Store a finished receipt. Fills in its number and period.
  *

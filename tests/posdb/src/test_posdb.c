@@ -296,9 +296,13 @@ ZTEST(posdb, test_period_full)
 		ztest_test_skip();
 	}
 	for (int i = 0; i < CONFIG_POS_RECEIPTS_PER_PERIOD; i++) {
+		zassert_ok(posdb_receipt_check());
 		zassert_ok(add_sale(1, i));
 	}
+	zassert_equal(posdb_receipt_check(), -EDQUOT);
 	zassert_equal(add_sale(1, 99), -EDQUOT);
+	reopen();
+	zassert_equal(posdb_receipt_check(), -EDQUOT);
 	zassert_ok(posdb_z_close(1, 100, &z));
 	zassert_equal(z.totals.n_paid, CONFIG_POS_RECEIPTS_PER_PERIOD);
 	zassert_ok(add_sale(1, 101));

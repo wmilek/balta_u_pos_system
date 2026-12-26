@@ -106,6 +106,10 @@ void pos_sales_by_operator_add(struct pos_sales_by_operator *s,
  */
 int pos_barcode_normalize(const char *in, char out[POS_BARCODE_MAX + 1]);
 
+/** Remove what a scanner is set up to send around each code. Text without it
+ *  is left as it is. */
+void pos_scan_strip(char *code, const char *prefix, const char *suffix);
+
 /* -- operators (pos_auth.c) ----------------------------------------------- */
 
 enum pos_right {
