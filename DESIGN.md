@@ -267,7 +267,9 @@ access by receipt number and for never losing a receipt.
 - The application core of the nRF5340 has no random number source that Zephyr can
   use without a Bluetooth controller on the network core. The build falls back to
   Zephyr's timer-based test generator (and warns about it), so on the DK the salts
-  are not truly random. A product would need a real source.
+  are not truly random. A product would need a real source. The storage stack also
+  draws two numbers, but only as labels: `logring` tags cursors with one, and UBI
+  tells one format of the flash from the next with the other.
 
 ## 7. Barcode scanners
 
