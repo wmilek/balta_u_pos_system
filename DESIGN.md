@@ -7,10 +7,13 @@ This is a point-of-sale demonstrator for Zephyr, on the nRF5340-DK and on
 It is a demo. It is not a fiscal device, and meeting national fiscal rules is
 explicitly out of scope.
 
+Status: implemented as described here. §12 lists where the code departs from the
+first text of revision 3.
+
 ## 1. What changed in revision 3
 
 Revision 3 is based on baltadb's branch `claude/gallant-ramanujan-pg7vuj`
-(commit `8d13ef6`), which implements the `seq` container. `seq` is a sparse array
+(commit `8ae650a`), which implements the `seq` container. `seq` is a sparse array
 of records addressed by number. It never drops a record on its own, and it lists
 records in number order. Most POS data is numbered, so `seq` now holds most of it.
 
@@ -28,7 +31,7 @@ records in number order. Most POS data is numbered, so `seq` now holds most of i
 
 | Component | Source | Role |
 |---|---|---|
-| baltadb | branch `claude/gallant-ramanujan-pg7vuj`, pinned to `8d13ef6` | Storage stack. Moves to `main` once the branch is merged. |
+| baltadb | branch `claude/gallant-ramanujan-pg7vuj`, pinned to `8ae650a` | Storage stack. Moves to `main` once the branch is merged. |
 | Zephyr (main, as baltadb's manifest tracks it) | via baltadb `west.yml` | Kernel, shell, UART, flash, native_sim |
 | `blob_db` (L1) | baltadb | Crash-safe blob store. DK: UBI volume on the on-board MX25R64 QSPI NOR (8 MiB). native_sim: flash simulator with the DK's geometry. |
 | `rootreg` (L1½) | baltadb | One entry: key `('POSD', 0)` → superblock |
@@ -70,7 +73,11 @@ scanner UART  --(complete codes)-----+
   caller, so only the UI thread ever calls them. `pos` shell commands that touch data are
   also sent to the UI thread.
 - The receipt being sold and its encoding buffer (up to 4096 bytes) are static,
-  not on the UI thread's stack. The stack size will be set from measured usage.
+  not on the UI thread's stack. In a run through all screens on an emulated
+  Cortex-M33 that stack used at most 2408 bytes; it has 8192.
+- With a thread of its own, a screen is an ordinary function that draws, waits for
+  a key and acts. `ui/term.c` keeps a copy of the 80x24 screen and sends only the
+  cells that changed.
 
 ## 4. Storage
 
@@ -78,11 +85,12 @@ scanner UART  --(complete codes)-----+
 
 ```
 rootreg['POSD', 0] --> superblock (one CBOR blob)
-    schema version, creation time
+    schema version, ready flag, barcode index being rebuilt
     shop header lines, currency
     vat[A..G]         letter, kind, rate in basis points, label, active
     period            Z number, first receipt number, root of the open journal
-    oldest_journal    first Z number whose receipts are still stored
+    oldest_z          first Z number whose receipts are still stored
+    closed_bytes      size of the closed journals that are still stored
     clock             last known wall-clock time
     tables[]          id, container type, root, class, record schema version
       |
@@ -122,19 +130,21 @@ barcode, so the map cannot outgrow its declaration.
 
 | Record | Fields |
 |---|---|
-| product | PLU, name (up to 32 bytes of UTF-8), EAN (up to 14 digits, optional), gross price in cents, VAT letter, unit (piece or kg), active, last change |
+| product | PLU, name (up to 32 bytes of UTF-8), barcode (up to 20 characters, optional), gross price in cents, VAT letter, unit (piece or kg), active, last change |
 | operator | number, name, role, PIN salt, PIN hash, failed attempts, must-change-PIN, active |
-| receipt | number, time, operator, status (paid or cancelled), Z number, lines, VAT summary, total, payment (cash or card, tendered, change) |
+| receipt | bytes already in the journal, number, time, operator, status (paid or cancelled), Z number, lines, VAT summary, total, payment (cash or card, tendered, change) |
 | receipt line | PLU, name, quantity (thousandths), unit price, VAT letter and rate, line total, voided |
-| VAT summary row | letter, kind, rate, gross, net, VAT |
+| VAT summary row | letter, kind, rate, gross, VAT (net is the difference) |
 | Z report | number, time, operator, first and last receipt number, journal root and size in bytes, receipt and cancellation counts, totals per VAT rate, totals per payment method |
 
 - A receipt carries its own copies of names, prices and rates, so editing or
   deleting a product, or changing a rate, never changes past receipts or
   reports.
 - A receipt holds up to 40 lines. Encoded as CBOR arrays without field names,
-  the worst case is estimated at about 2.6 KB, which fits one 4096-byte payload.
-  A unit test will encode the largest possible receipt to prove it.
+  the largest possible one is 2611 bytes, which fits one 4096-byte payload. A
+  test encodes it.
+- Each receipt stores how many bytes its journal held before it, so the last
+  receipt alone tells the size of the open journal at boot.
 
 ### 4.4 Receipts: one journal per sales period
 
@@ -156,10 +166,14 @@ goes. `posdb` keeps a byte budget for all stored journals (default 4 MiB of the
    POS asks for a Z report.
 3. A journal is shortened a few receipts at a time with `truncate` while the POS
    is idle, then destroyed, because releasing thousands of receipts in one call
-   would freeze the screen. `oldest_journal` moves on only after that.
+   would freeze the screen. `oldest_z` moves on only after that.
 
 The budget is checked before the flash is full on purpose: deleting also needs
 free space.
+
+Whether the open period has room is checked before the first item of a receipt, so
+a receipt never gets stuck between a full period and a cashier who may not close
+it.
 
 ### 4.5 Write order
 
@@ -175,6 +189,8 @@ every crash point is safe:
 | Change barcode | remove old index entry, write product, add new entry | Barcode not found; never the wrong product |
 | Delete product | remove index entry, then product | Same |
 | Remove old journal | shorten, destroy, then superblock | Removal continues at the next idle moment |
+| New store | superblock with reserved ids and `ready` off, tables, first operator, `ready` on | The next boot creates what is missing |
+| Rebuild barcode index | superblock says "rebuilding", old map destroyed, new id in the superblock, map filled, mark removed | The next boot starts the rebuild over |
 
 - Boot repairs run before anyone can log in. If step 2 of a Z closing fails while
   running, sales stay blocked until it succeeds, so no receipt can be added to a
@@ -182,17 +198,24 @@ every crash point is safe:
 - Step 3 relies on a reserved id never being issued twice, even across a power
   cut. That is part of the `blob_db_alloc_id()` contract.
 - A scanned code is accepted only if the product it leads to actually lists that
-  code. Two products cannot share a barcode.
+  code. Two products cannot share a barcode; a second one is refused before
+  anything is written.
+- A product that lists a barcode does not always own it: a save cut between product
+  and index leaves the code listed but not indexed, and another product may take it
+  since. So an index entry is removed only if it names the product being changed.
+- If a write fails while running, `posdb` looks at the flash again before the next
+  operation on the open period, as it does at boot.
 
 ### 4.6 Cost
 
-Container flash writes, from the cost tables in baltadb's `seq` design. None of
-this has been measured on the DK yet.
+Container flash writes, as counted by the power-cut tests. Times have not been
+measured on the DK yet.
 
 | Operation | Writes |
 |---|---|
 | Sale | 3: slot array, receipt, journal root. One more for every 255th receipt. |
 | Change a product, same barcode | 1 |
+| Z closing | 5, whatever the number of receipts. The very first one takes 6. |
 | Look up a PLU | 0 (3 reads) |
 
 `logring` would need one write per sale. The two extra writes pay for direct
@@ -218,7 +241,9 @@ access by receipt number and for never losing a receipt.
 - All arithmetic uses integers: cents and basis points.
 - A product refers to a letter, not a percentage, so a changed rate applies from
   the next sale.
-- A rate cannot be removed while any product uses it.
+- A rate cannot be switched off while any product uses it.
+- The kind and percentage of a rate cannot change while the open period has
+  receipts, so each letter has one rate per Z report. Make a Z report first.
 
 ## 6. Operators and login
 
@@ -230,12 +255,19 @@ access by receipt number and for never losing a receipt.
 
 - PIN of 4 to 8 digits, never shown, stored as a salted SHA-256 hash.
 - After 3 wrong PINs the operator is locked out for a time that grows with each
-  further failure. An admin can reset the PIN.
-- The operator is logged out automatically after an idle time.
+  further failure. The count is stored, so a power cycle does not shorten it. An
+  admin can reset the PIN.
+- The operator is logged out automatically after an idle time. With items on the
+  open receipt the screen is locked instead, and that operator's PIN opens it.
+- The last active admin can be neither deleted, demoted nor switched off.
 - First boot creates operator 1 "Admin" with PIN `1234`, which must be changed at
   first login.
 - Someone who can read the flash can recover a short PIN by trying all
   combinations. That is accepted for a demo.
+- The application core of the nRF5340 has no random number source that Zephyr can
+  use without a Bluetooth controller on the network core. The build falls back to
+  Zephyr's timer-based test generator (and warns about it), so on the DK the salts
+  are not truly random. A product would need a real source.
 
 ## 7. Barcode scanners
 
@@ -243,8 +275,10 @@ access by receipt number and for never losing a receipt.
    code followed by Enter, so it works in the sale screen with no setup.
 2. **Serial scanner** on a second UART, enabled by the devicetree alias
    `pos-scanner`. On the DK that is `uart1`: Arduino header D0 (P1.00, RX) and D1
-   (P1.01, TX). On native_sim it is a second pseudo-terminal. Line endings and
-   any prefix or suffix are configurable.
+   (P1.01, TX), at 9600 baud. The board normally hands these pins to the network
+   core, and its Arduino I2C shares a peripheral with `uart1`, so the overlay
+   switches both off. On native_sim it is a second pseudo-terminal. A code ends
+   with CR, LF or both; a prefix and suffix are configurable.
 
 EAN-13, EAN-8 and UPC-A codes are checked against their check digit. Any other
 code is looked up as it is. A scan outside the sale screen fills the EAN field in
@@ -263,7 +297,7 @@ not pass function keys reliably.
 | Products | Paged, searchable list; add, edit, delete |
 | VAT rates, Operators | Edit (admin only) |
 | Reports | X (since the last Z), Z (closes the period), by product, by operator, by VAT rate, receipt journal with reprint |
-| Settings | Date and time, shop header |
+| Settings | Date and time, shop header, storage use, audit trail, shell |
 
 A printed receipt is drawn on the screen. A receipt printer on a UART could be
 added later behind the same function.
@@ -273,7 +307,7 @@ known value is kept in the superblock; native_sim can take it from the host.
 
 Connecting:
 
-- DK: `picocom -b 115200 /dev/ttyACM0` (the port number may differ)
+- DK: `picocom -b 115200 /dev/ttyACM1` (the port number may differ)
 - native_sim: start `zephyr.exe --flash=pos.bin`, then `picocom` on the
   `/dev/pts/N` it prints
 
@@ -300,7 +334,8 @@ Still open:
 | No secondary indexes | Lookup by barcode | `posdb` maintains the barcode map |
 | No fill-level query in the public API (B3, V3). `blob_db_inspect.h` has one per bucket, but it is meant for diagnostics only. | No exact "storage nearly full" warning | Byte budget (§4.4) |
 | `seq` releases a large array in one long call | Removing an old journal would freeze the screen | Shorten it in small steps (§4.4) |
-| Blobs can leak if power fails while the store is first created (B8) | A little lost space, once | Accepted |
+| Building a two-level `kvhash` writes its sub-maps before anything names them (B8) | A cut while the barcode index is built strands up to 32 small blobs | Accepted: only at first start and on a rebuild |
+| `kvhash` writes a new bucket before its directory names it | A cut at that point, while a barcode is saved, strands one small blob | Accepted. The power-cut tests allow exactly this and nothing else. |
 
 **Risk:** `seq` is not merged to `main`. Its on-flash format (v2) could still
 change, and a store written before such a change would have to be erased. For a
@@ -313,25 +348,42 @@ west.yml            imports baltadb at the pinned commit, which brings Zephyr an
                     the other modules
 app/                application, with board files for native_sim and the DK
   src/ui, src/pos, src/posdb, src/scanner
-tests/pos_core      VAT rounding, cart, check digits, roles
+tests/pos_core      VAT rounding, cart, check digits, roles, printing
 tests/posdb         records, reopening, Z closing, removal of old journals, and
                     power cuts between any two writes of every operation in §4.5
-.github/workflows   twister on native_sim, cross-build for the DK
+tests/ui            the whole program, driven through its terminal and scanner
+.github/workflows   all of the above, and a cross-build for the DK
 ```
 
 On this branch baltadb's power-cut test hook is one counter shared by all
-containers, so a test can cut an operation that spans several of them. Superblock
-writes do not go through it, so `posdb` needs a matching hook of its own.
+containers, so a test can cut an operation that spans several of them. `posdb`
+counts its superblock writes with it, which makes the sweep cover whole
+operations.
 
-## 11. Open decisions
+## 11. Decisions
 
-Each has a default, so work can start without an answer.
+Taken as defaults; each is easy to change. The first three are Kconfig options.
 
-| Decision | Default |
+| Decision | Value |
 |---|---|
 | Receipts kept after a Z report | As many periods as fit in 4 MiB; Z reports are kept |
 | Receipts per period | 5 000 at most |
 | Currency and first-boot VAT rates | PLN, Polish rates |
 | Roles | admin, manager, cashier |
-| Serial scanner | Included, off unless the `pos-scanner` alias exists |
+| Serial scanner | On where the `pos-scanner` alias exists, which is both boards |
 | Interface language | English |
+
+## 12. Changes made while implementing
+
+- baltadb is pinned to `8ae650a`, the tip of the branch, instead of `8d13ef6`. Its
+  library code is the same.
+- The superblock has no creation time: at first start the clock is not set yet.
+- Barcodes may be up to 20 printable characters, not 14 digits, so a shop's own
+  labels work. UPC-A codes are stored as the EAN-13 they are equivalent to.
+- There is no separate report by VAT rate, because the X and Z reports contain it
+  for the open period and for every closed one.
+- A VAT rate is locked while the period has receipts (§5). The first text allowed
+  a change at any time, which would have put two percentages under one letter in
+  a Z report.
+- The lock screen, the check for a full period and the `pos` commands' move to the
+  UI thread are described above where they belong.

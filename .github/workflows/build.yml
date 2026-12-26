@@ -1,0 +1,58 @@
+# SPDX-License-Identifier: Apache-2.0
+name: Build and test
+
+on:
+  push:
+    paths-ignore: ['**.md']
+  pull_request:
+    paths-ignore: ['**.md']
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    # Has west, the Zephyr SDK and the 32-bit host libraries for native_sim.
+    container:
+      image: ghcr.io/zephyrproject-rtos/ci:latest
+      options: --user root
+    env:
+      CMAKE_PREFIX_PATH: /opt/toolchains
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          path: pos
+          persist-credentials: false
+
+      - name: Fetch Zephyr and baltadb
+        run: |
+          git config --global --add safe.directory '*'
+          west init -l pos
+          west update --narrow -o=--depth=1
+          pip install -r zephyr/scripts/requirements-base.txt pytest pyte
+
+      # Unit tests, storage tests with power cuts, and the application for
+      # both boards.
+      - name: Twister
+        run: |
+          west twister -T pos -p native_sim -p nrf5340dk/nrf5340/cpuapp \
+            --integration -v --inline-logs
+
+      - name: UI tests on native_sim
+        run: |
+          west build -b native_sim -d build/pos pos/app
+          west build -b native_sim -d build/small pos/app -- \
+            -DCONFIG_POS_RECEIPTS_PER_PERIOD=3 -DCONFIG_POS_AUTO_LOGOUT_S=10
+          pytest -v pos/tests/ui --exe build/pos/zephyr/zephyr.exe \
+            --exe-small build/small/zephyr/zephyr.exe
+
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: twister
+          path: twister-out/**/*.log

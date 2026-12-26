@@ -1,0 +1,21 @@
+sample:
+  name: Point of sale on baltadb
+  description: Terminal cash register with European VAT, storing in baltadb
+common:
+  tags: [pos]
+  build_only: true
+tests:
+  pos.app:
+    platform_allow:
+      - native_sim
+      - nrf5340dk/nrf5340/cpuapp
+    integration_platforms:
+      - native_sim
+      - nrf5340dk/nrf5340/cpuapp
+  pos.app.germany:
+    platform_allow: [native_sim]
+    integration_platforms: [native_sim]
+    extra_configs:
+      - CONFIG_POS_VAT_PRESET_DE=y
+      - CONFIG_POS_CURRENCY="EUR"
+      - CONFIG_POS_SCANNER_UART=n
