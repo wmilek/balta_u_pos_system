@@ -365,7 +365,7 @@ int ui_menu(const char *title, const char *const *items, int n)
 
 		ui_frame(title, "1-9 or Up/Down and Enter choose   Esc back");
 		for (int i = 0; i < n; i++) {
-			term_textf(5 + 2 * i, 25, 30,
+			term_textf(5 + 2 * i, 23, 36,
 				   i == sel ? TERM_REVERSE : TERM_NORMAL,
 				   "  %d  %s", i + 1, items[i]);
 		}

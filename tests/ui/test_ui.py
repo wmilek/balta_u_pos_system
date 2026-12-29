@@ -231,7 +231,10 @@ def test_sale(shop):
     p.type("y")
     p.see("Receipt 3 cancelled.")
 
-    p.type(ESC, "3", "2")
+    p.type(ESC, "3")
+    p.see("REPORTS", "2  X report (sales so far, VAT)",
+          "3  Z report (close the period)")
+    p.type("2")
     p.see("X REPORT", "1 - 3", "Value of cancelled receipts", "7.99")
     p.type(F_END)
     p.see("SALES PLN                          38.13")
