@@ -35,7 +35,7 @@ _teal_light, _teal_dark = "#0c7a6d", "#3ddbc0"
 html_theme_options = {
     "sidebar_hide_name": False,
     "source_repository": "https://github.com/wmilek/balta_u_pos_system/",
-    "source_branch": "claude/gallant-ramanujan-pg7vuj",
+    "source_branch": "main",
     "source_directory": "docs/",
     "top_of_page_buttons": [],
     "light_css_variables": {

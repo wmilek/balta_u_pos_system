@@ -167,3 +167,10 @@ The site is built from `docs/` with Sphinx and published by
 pip install -r docs/requirements.txt
 sphinx-build -W -b html docs docs/_build/html
 ```
+
+## Contributing and license
+
+Changes go through pull requests; see [`CONTRIBUTING.md`](CONTRIBUTING.md). To report
+a vulnerability, see [`SECURITY.md`](SECURITY.md).
+
+Licensed under the [Apache License 2.0](LICENSE).
