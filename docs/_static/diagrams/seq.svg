@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 404" role="img" aria-labelledby="t d">
+<title id="t">A seq container on flash: root blob, leaf blobs, one blob per record</title>
+<desc id="d">The products table as a baltaDB seq. The root blob holds a header and the ids of up to 40 leaf blobs. A leaf holds 255 slots of 8 bytes. The slot of PLU 21 names the blob that holds the product record, a CBOR array. Reading a product takes three reads; changing one takes one write; appending takes three.</desc>
+<style>
+  text { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-size: 14px; fill: #dbe4ec; }
+  .m { font-family: ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, "DejaVu Sans Mono", "Liberation Mono", monospace; font-size: 12.5px; }
+  .h { font-size: 15px; font-weight: 700; fill: #ffffff; }
+  .s { font-size: 12.5px; fill: #93a2b1; }
+  .e { font-size: 11px; font-weight: 700; letter-spacing: .09em; fill: #93a2b1; }
+  .w { fill: #ffffff; }
+  .card { fill: #0f1620; stroke: #243140; }
+  .box { fill: #17212c; stroke: #33445a; }
+  .in { fill: #0f1620; stroke: #2a394b; }
+  .seq { stroke: #3ddbc0; } .kv { stroke: #ffb454; } .log { stroke: #b9a4ff; }
+  .tseq { fill: #3ddbc0; } .tkv { fill: #ffb454; } .tlog { fill: #b9a4ff; }
+  .hot { fill: #123a37; stroke: #3ddbc0; }
+  .hotkv { fill: #3d2c12; stroke: #ffb454; }
+  .line { stroke: #7d8da0; stroke-width: 1.5; fill: none; }
+  .dash { stroke-dasharray: 5 4; }
+</style>
+<defs>
+  <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M0 0L10 5L0 10z" fill="#7d8da0"/>
+  </marker>
+</defs>
+<rect class="card" x=".5" y=".5" width="959" height="403" rx="14"/>
+<text class="e tseq" x="28" y="34">THE PRODUCTS TABLE, AND WHERE PLU 21 IS</text>
+
+<rect class="box seq" x="28" y="52" width="262" height="216" rx="10" stroke-width="1.5"/>
+<text class="h" x="42" y="78">root blob</text>
+<text class="s" x="124" y="78">the table's id</text>
+<text class="m" x="42" y="104">'CSEQ'  version 2</text>
+<text class="m" x="42" y="124">depth 2</text>
+<text class="m" x="42" y="144">capacity 10 000</text>
+<text class="m" x="42" y="164">len 31</text>
+<text class="s" x="42" y="192">ids of the leaf blobs</text>
+<rect class="hot" x="42" y="204" width="46" height="30"/>
+<text class="m" x="65.0" y="224" text-anchor="middle">0</text>
+<rect class="in" x="88" y="204" width="46" height="30"/>
+<text class="m" x="111.0" y="224" text-anchor="middle">1</text>
+<rect class="in" x="134" y="204" width="46" height="30"/>
+<text class="m" x="157.0" y="224" text-anchor="middle">2</text>
+<rect class="in" x="180" y="204" width="46" height="30"/>
+<text class="m" x="203.0" y="224" text-anchor="middle">...</text>
+<rect class="in" x="226" y="204" width="46" height="30"/>
+<text class="m" x="249.0" y="224" text-anchor="middle">39</text>
+
+<path class="line" d="M65 234V252H310V112H346" marker-end="url(#a)"/>
+
+<rect class="box seq" x="348" y="52" width="262" height="216" rx="10" stroke-width="1.5"/>
+<text class="h" x="362" y="78">leaf blob 0</text>
+<text class="s" x="452" y="78">PLU 0 to 254</text>
+<text class="m" x="362" y="104">255 slots of 8 bytes</text>
+<text class="s" x="362" y="128">a slot is empty, holds up to</text>
+<text class="s" x="362" y="146">7 bytes itself, or names a blob</text>
+<rect class="in" x="362" y="164" width="46" height="30"/>
+<text class="m" x="385.0" y="184" text-anchor="middle">1</text>
+<rect class="in" x="408" y="164" width="46" height="30"/>
+<text class="m" x="431.0" y="184" text-anchor="middle">2</text>
+<rect class="in" x="454" y="164" width="46" height="30"/>
+<text class="m" x="477.0" y="184" text-anchor="middle">...</text>
+<rect class="hot" x="500" y="164" width="46" height="30"/>
+<text class="m" x="523.0" y="184" text-anchor="middle">21</text>
+<rect class="in" x="546" y="164" width="46" height="30"/>
+<text class="m" x="569.0" y="184" text-anchor="middle">...</text>
+
+<text class="s" x="362" y="232">every POS record is longer than</text>
+<text class="s" x="362" y="250">7 bytes: one blob per record</text>
+
+<path class="line" d="M523 194V208H632V112H668" marker-end="url(#a)"/>
+
+<rect class="box seq" x="670" y="52" width="262" height="216" rx="10" stroke-width="1.5"/>
+<text class="h" x="684" y="78">element blob</text>
+<text class="s" x="790" y="78">one record</text>
+<text class="m" x="684" y="104">CBOR array, 8 fields</text>
+<text class="m w" x="684" y="132">[ 21,</text>
+<text class="m w" x="684" y="151">  "Ser żółty", "",</text>
+<text class="m w" x="684" y="170">  3999, 2, 1,</text>
+<text class="m w" x="684" y="189">  true, 1798540200 ]</text>
+<text class="s" x="684" y="232">PLU, name, barcode, price,</text>
+<text class="s" x="684" y="250">VAT slot, unit, active, changed</text>
+<rect class="in" x="28" y="290" width="904" height="92" rx="10"/>
+<text class="m w" x="44" y="316">get(21)</text>
+<text class="s" x="160" y="316">root → leaf 21 / 255 = 0 → slot 21 mod 255 = 21 → record: 3 reads, no write</text>
+<text class="m w" x="44" y="340">set(21, ...)</text>
+<text class="s" x="160" y="340">the record blob is replaced where it is: 1 atomic write, root and leaf untouched</text>
+<text class="m w" x="44" y="364">append(...)</text>
+<text class="s" x="160" y="364">leaf names a reserved id → record written there → root gets the new length: 3 writes</text>
+</svg>

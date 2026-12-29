@@ -1,12 +1,44 @@
-# balta_u_pos_system
+# Balta µPOS
 
-A small point-of-sale (POS) demonstrator for Zephyr. It stores all of its data
-in [baltadb](https://github.com/wmilek/baltadb), a crash-safe storage stack. It
-runs on the nRF5340-DK and on `native_sim`, and is operated through a full-screen
-text interface in a serial terminal such as `picocom`.
+**A point of sale that runs on a microcontroller.**
 
-This is a demonstration project. It is **not** a fiscal device and does not meet
-Polish or any other national fiscal (cash register) requirements.
+[![Build and test](https://github.com/wmilek/balta_u_pos_system/actions/workflows/build.yml/badge.svg)](https://github.com/wmilek/balta_u_pos_system/actions/workflows/build.yml)
+[![Documentation](https://github.com/wmilek/balta_u_pos_system/actions/workflows/docs.yml/badge.svg)](https://wmilek.github.io/balta_u_pos_system/)
+
+Embedded firmware for the **nRF5340 DK** (Arm Cortex-M33) on **Zephyr RTOS**: a
+complete cash-register program with products, EU VAT, operators, receipts and
+daily closings. It has no Linux, file system or SQL engine under it. All data
+lives in the board's 8 MiB NOR flash chip through
+[baltaDB](https://github.com/wmilek/baltadb), a crash-safe storage stack for
+microcontrollers, and the interface is 80×24 text over a UART.
+
+| | |
+|---|---|
+| Microcontroller | nRF5340, application core, Arm Cortex-M33 |
+| Firmware | 178 KB of flash: kernel, drivers, database, interface |
+| RAM | 189 KB, static buffers and stacks |
+| Storage | MX25R64 NOR flash, 8 MiB, 64 KB erase blocks |
+| Display and keyboard | a serial terminal, 115200 baud |
+
+**[Documentation](https://wmilek.github.io/balta_u_pos_system/)** ·
+[Database schema](https://wmilek.github.io/balta_u_pos_system/storage/schema.html) ·
+[Tables on baltaDB's containers](https://wmilek.github.io/balta_u_pos_system/storage/containers.html) ·
+[baltaDB documentation](https://wmilek.github.io/baltadb) ·
+[baltaDB repository](https://github.com/wmilek/baltadb)
+
+## See it run
+
+![The firmware's text screen: login, a sale of three items with a scanned barcode, a power cut during the next receipt, the first receipt found intact after restart, and a Z report](docs/_static/demo/pos-demo.gif)
+
+The firmware itself, recorded on Zephyr's `native_sim` board: power on, a
+sale, a power cut in the middle of the next receipt, and the closing of the
+day. The receipt that was paid is there after the cut; the unfinished one was
+only in RAM.
+
+This is a demonstration project. It is **not** a fiscal device and does not
+meet Polish or any other national fiscal (cash register) requirements.
+
+## What it does
 
 - **EU VAT:** seven rate slots (standard, reduced, super-reduced, zero-rated,
   exempt), gross prices, VAT computed per rate on each receipt
@@ -18,7 +50,19 @@ Polish or any other national fiscal (cash register) requirements.
 - **Power loss at any moment** loses no stored receipt. The tests simulate a
   cut between every two container writes of every storage operation.
 
-How it works and why is in [`DESIGN.md`](DESIGN.md).
+## How it is built
+
+![A serial terminal and a barcode scanner connect by UART to an nRF5340 microcontroller running Zephyr and the layers ui, pos, posdb and baltaDB; baltaDB stores everything in an 8 MiB QSPI NOR flash chip](docs/_static/diagrams/device.svg)
+
+Products, operators and Z reports are baltaDB `seq` containers, the barcode
+index is a `kvhash`, the audit trail a `logring`, and each sales period has a
+`seq` of its own for its receipts. Records are CBOR.
+
+![The superblock and its tables: products, operators and Z reports in seq containers, barcodes in a kvhash, the audit trail in a logring, and one seq of receipts per sales period](docs/_static/diagrams/layout.svg)
+
+The [documentation](https://wmilek.github.io/balta_u_pos_system/) has every
+record field by field, the layout of each table in flash, and the write orders
+that make a power cut harmless. [`DESIGN.md`](DESIGN.md) has the reasons.
 
 ## Build
 
@@ -28,7 +72,7 @@ Set up a workspace once. You need
 on Debian and Ubuntu).
 
 ```sh
-west init -m https://github.com/wmilek/balta_u_pos_system --mr claude/eloquent-bardeen-vengb3 pos-ws
+west init -m https://github.com/wmilek/balta_u_pos_system pos-ws
 cd pos-ws
 west update
 pip install -r zephyr/scripts/requirements-base.txt
@@ -113,3 +157,13 @@ pytest balta_u_pos_system/tests/ui --exe build/sim/zephyr/zephyr.exe
 ```
 
 `tests/ui/test_ui.py` says how to build the variant that two of the UI tests need.
+
+## Documentation
+
+The site is built from `docs/` with Sphinx and published by
+`.github/workflows/docs.yml`:
+
+```sh
+pip install -r docs/requirements.txt
+sphinx-build -W -b html docs docs/_build/html
+```

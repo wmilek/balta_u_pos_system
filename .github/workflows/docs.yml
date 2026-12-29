@@ -1,0 +1,65 @@
+# SPDX-License-Identifier: Apache-2.0
+name: Documentation
+
+# Builds the site in docs/ on every change to it, and publishes it to GitHub
+# Pages from the default branch. Pages has to be switched on once, in the
+# repository's Settings > Pages, with "GitHub Actions" as the source.
+
+on:
+  push:
+    paths:
+      - 'docs/**'
+      - 'DESIGN.md'
+      - '.github/workflows/docs.yml'
+  pull_request:
+    paths:
+      - 'docs/**'
+      - 'DESIGN.md'
+      - '.github/workflows/docs.yml'
+  workflow_dispatch:
+
+concurrency:
+  group: docs-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+
+      - name: Install Sphinx
+        run: pip install -r docs/requirements.txt
+
+      # -W: a broken link between pages or a missing screen fails the build.
+      - name: Build
+        run: sphinx-build -W --keep-going -b html docs docs/_build/html
+
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: docs/_build/html
+
+  deploy:
+    if: >-
+      github.event_name != 'pull_request' &&
+      github.ref_name == github.event.repository.default_branch
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

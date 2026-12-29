@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 416" role="img" aria-labelledby="t d">
+<title id="t">A kvhash container on flash: directory, sub-directories, buckets</title>
+<desc id="d">The barcode index as a baltaDB kvhash with two levels of 16. A CRC-32 of the barcode chooses one of 16 sub-directories and one of its 16 buckets. A bucket blob holds packed entries of key length, value length, barcode and PLU. A lookup takes three reads; a change rewrites one bucket.</desc>
+<style>
+  text { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-size: 14px; fill: #dbe4ec; }
+  .m { font-family: ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, "DejaVu Sans Mono", "Liberation Mono", monospace; font-size: 12.5px; }
+  .h { font-size: 15px; font-weight: 700; fill: #ffffff; }
+  .s { font-size: 12.5px; fill: #93a2b1; }
+  .e { font-size: 11px; font-weight: 700; letter-spacing: .09em; fill: #93a2b1; }
+  .w { fill: #ffffff; }
+  .card { fill: #0f1620; stroke: #243140; }
+  .box { fill: #17212c; stroke: #33445a; }
+  .in { fill: #0f1620; stroke: #2a394b; }
+  .seq { stroke: #3ddbc0; } .kv { stroke: #ffb454; } .log { stroke: #b9a4ff; }
+  .tseq { fill: #3ddbc0; } .tkv { fill: #ffb454; } .tlog { fill: #b9a4ff; }
+  .hot { fill: #123a37; stroke: #3ddbc0; }
+  .hotkv { fill: #3d2c12; stroke: #ffb454; }
+  .line { stroke: #7d8da0; stroke-width: 1.5; fill: none; }
+  .dash { stroke-dasharray: 5 4; }
+</style>
+<defs>
+  <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M0 0L10 5L0 10z" fill="#7d8da0"/>
+  </marker>
+</defs>
+<rect class="card" x=".5" y=".5" width="959" height="415" rx="14"/>
+<text class="e tkv" x="28" y="34">THE BARCODE INDEX, AND WHERE 2000000000107 IS</text>
+
+<rect class="in" x="28" y="52" width="904" height="60" rx="10"/>
+<text class="m w" x="44" y="78">h = CRC-32("2000000000107")</text>
+<text class="s" x="44" y="99">the upper 16 bits choose the sub-directory, the lower 16 bits the bucket in it</text>
+<text class="m" x="560" y="78">(h &gt;&gt; 16) mod 16</text>
+<text class="m" x="748" y="78">(h &amp; 0xffff) mod 16</text>
+
+<rect class="box kv" x="28" y="134" width="262" height="170" rx="10" stroke-width="1.5"/>
+<text class="h" x="42" y="160">directory blob</text>
+<text class="s" x="152" y="160">the table's id</text>
+<text class="m" x="42" y="186">'KVHA'  version 3</text>
+<text class="m" x="42" y="206">depth 2, 16 children</text>
+<text class="s" x="42" y="234">ids of the sub-directories</text>
+<rect class="in" x="42" y="246" width="46" height="30"/>
+<text class="m" x="65.0" y="266" text-anchor="middle">0</text>
+<rect class="in" x="88" y="246" width="46" height="30"/>
+<text class="m" x="111.0" y="266" text-anchor="middle">...</text>
+<rect class="hotkv" x="134" y="246" width="46" height="30"/>
+<text class="m" x="157.0" y="266" text-anchor="middle">9</text>
+<rect class="in" x="180" y="246" width="46" height="30"/>
+<text class="m" x="203.0" y="266" text-anchor="middle">...</text>
+<rect class="in" x="226" y="246" width="46" height="30"/>
+<text class="m" x="249.0" y="266" text-anchor="middle">15</text>
+
+<path class="line" d="M157 276V290H310V196H346" marker-end="url(#a)"/>
+
+<rect class="box kv" x="348" y="134" width="262" height="170" rx="10" stroke-width="1.5"/>
+<text class="h" x="362" y="160">sub-directory blob</text>
+<text class="m" x="362" y="186">16 children</text>
+<text class="s" x="362" y="214">ids of the buckets; a bucket</text>
+<text class="s" x="362" y="232">is made when first used</text>
+<rect class="in" x="362" y="246" width="46" height="30"/>
+<text class="m" x="385.0" y="266" text-anchor="middle">0</text>
+<rect class="in" x="408" y="246" width="46" height="30"/>
+<text class="m" x="431.0" y="266" text-anchor="middle">...</text>
+<rect class="hotkv" x="454" y="246" width="46" height="30"/>
+<text class="m" x="477.0" y="266" text-anchor="middle">4</text>
+<rect class="in" x="500" y="246" width="46" height="30"/>
+<text class="m" x="523.0" y="266" text-anchor="middle">...</text>
+<rect class="in" x="546" y="246" width="46" height="30"/>
+<text class="m" x="569.0" y="266" text-anchor="middle">15</text>
+
+<path class="line" d="M477 276V290H632V196H668" marker-end="url(#a)"/>
+
+<rect class="box kv" x="670" y="134" width="262" height="170" rx="10" stroke-width="1.5"/>
+<text class="h" x="684" y="160">bucket blob</text>
+<text class="s" x="776" y="160">up to about 39 entries</text>
+<text class="s" x="684" y="186">entries packed end to end:</text>
+<text class="m" x="684" y="206">key len, value len, key, value</text>
+<text class="m w" x="684" y="236">13 2 "2000000000107" 10</text>
+<text class="m" x="684" y="256">13 2 "5901234123457" 87</text>
+<text class="m" x="684" y="276">8  2 "96385074"      412</text>
+<text class="s" x="684" y="296">value: the PLU, 2 bytes</text>
+<rect class="in" x="28" y="326" width="904" height="68" rx="10"/>
+<text class="m w" x="44" y="352">get(code)</text>
+<text class="s" x="160" y="352">directory → sub-directory → bucket, searched from its start: 3 reads</text>
+<text class="m w" x="44" y="376">set, del</text>
+<text class="s" x="160" y="376">rewrite one bucket: 1 write. A first entry also writes the sub-directory that names the bucket.</text>
+</svg>

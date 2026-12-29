@@ -3,9 +3,9 @@ name: Build and test
 
 on:
   push:
-    paths-ignore: ['**.md']
+    paths-ignore: ['**.md', 'docs/**', '.github/workflows/docs.yml']
   pull_request:
-    paths-ignore: ['**.md']
+    paths-ignore: ['**.md', 'docs/**', '.github/workflows/docs.yml']
 
 concurrency:
   group: build-${{ github.ref }}

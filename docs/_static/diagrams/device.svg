@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 430" role="img" aria-labelledby="t d">
+<title id="t">The device: a microcontroller, a flash chip and two serial lines</title>
+<desc id="d">A serial terminal and a barcode scanner connect by UART to an nRF5340 microcontroller that runs Zephyr and the firmware layers ui, pos, posdb and baltaDB. baltaDB stores everything in an 8 MiB QSPI NOR flash chip. There is no Linux, memory management unit, file system, SQL engine, screen or clock battery.</desc>
+<style>
+  text { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-size: 14px; fill: #dbe4ec; }
+  .m { font-family: ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, "DejaVu Sans Mono", "Liberation Mono", monospace; font-size: 12.5px; }
+  .h { font-size: 15px; font-weight: 700; fill: #ffffff; }
+  .s { font-size: 12.5px; fill: #93a2b1; }
+  .e { font-size: 11px; font-weight: 700; letter-spacing: .09em; fill: #93a2b1; }
+  .w { fill: #ffffff; }
+  .card { fill: #0f1620; stroke: #243140; }
+  .box { fill: #17212c; stroke: #33445a; }
+  .in { fill: #0f1620; stroke: #2a394b; }
+  .seq { stroke: #3ddbc0; } .kv { stroke: #ffb454; } .log { stroke: #b9a4ff; }
+  .tseq { fill: #3ddbc0; } .tkv { fill: #ffb454; } .tlog { fill: #b9a4ff; }
+  .hot { fill: #123a37; stroke: #3ddbc0; }
+  .hotkv { fill: #3d2c12; stroke: #ffb454; }
+  .line { stroke: #7d8da0; stroke-width: 1.5; fill: none; }
+  .dash { stroke-dasharray: 5 4; }
+</style>
+<defs>
+  <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M0 0L10 5L0 10z" fill="#7d8da0"/>
+  </marker>
+</defs>
+<rect class="card" x=".5" y=".5" width="959" height="429" rx="14"/>
+<text class="e" x="28" y="34">OUTSIDE THE BOARD</text>
+<rect class="box" x="28" y="76" width="190" height="112" rx="10"/>
+<text class="h" x="44" y="103">Serial terminal</text>
+<text class="s" x="44" y="126">picocom, PuTTY, ...</text>
+<text class="s" x="44" y="146">80 × 24 text, VT100</text>
+<text class="s" x="44" y="166">the only display</text>
+
+<rect class="box" x="28" y="258" width="190" height="92" rx="10"/>
+<text class="h" x="44" y="285">Barcode scanner</text>
+<text class="s" x="44" y="308">serial, 3.3 V</text>
+<text class="s" x="44" y="328">optional</text>
+
+<path class="line" d="M220 132H318" marker-end="url(#a)" marker-start="url(#a)"/>
+<text class="s" x="269" y="122" text-anchor="middle">UART0</text>
+<text class="s" x="269" y="150" text-anchor="middle">115200</text>
+<path class="line" d="M218 304H318" marker-end="url(#a)"/>
+<text class="s" x="269" y="294" text-anchor="middle">UART1</text>
+<text class="s" x="269" y="322" text-anchor="middle">9600</text>
+
+<text class="e tseq" x="320" y="34">MICROCONTROLLER</text>
+<rect class="box seq" x="320" y="48" width="350" height="354" rx="12" stroke-width="1.5"/>
+<text class="h" x="338" y="76">nRF5340 · Arm Cortex-M33</text>
+<text class="s" x="338" y="97">Zephyr RTOS · firmware 178 KB · RAM 189 KB</text>
+<rect class="in" x="338" y="112" width="314" height="40" rx="7"/>
+<text class="m w" x="352" y="137">ui</text>
+<text class="s" x="412" y="137">screens, pos shell commands</text>
+<rect class="in" x="338" y="158" width="314" height="40" rx="7"/>
+<text class="m w" x="352" y="183">pos</text>
+<text class="s" x="412" y="183">cart, VAT, reports, roles</text>
+<rect class="in" x="338" y="204" width="314" height="40" rx="7"/>
+<text class="m w" x="352" y="229">posdb</text>
+<text class="s" x="412" y="229">tables and records (CBOR)</text>
+
+<rect class="in seq" x="338" y="256" width="314" height="132" rx="7"/>
+<text class="h tseq" x="352" y="280">baltaDB</text>
+<text class="m" x="352" y="305">L2</text><text class="s" x="390" y="305">containers: seq · kvhash · logring</text>
+<text class="m" x="352" y="327">L1½</text><text class="s" x="390" y="327">rootreg: where everything starts</text>
+<text class="m" x="352" y="349">L1</text><text class="s" x="390" y="349">blob_db: crash-atomic blobs</text>
+<text class="m" x="352" y="371">L0</text><text class="s" x="390" y="371">UBI: wear levelling, bad blocks</text>
+
+<path class="line" d="M672 322H742" marker-end="url(#a)" marker-start="url(#a)"/>
+<text class="s" x="707" y="312" text-anchor="middle">QSPI</text>
+
+<text class="e" x="744" y="34">ON THE BOARD</text>
+<rect class="box" x="744" y="256" width="188" height="132" rx="10"/>
+<text class="h" x="760" y="283">NOR flash chip</text>
+<text class="s" x="760" y="306">MX25R64, 8 MiB</text>
+<text class="s" x="760" y="326">64 KB erase blocks</text>
+<text class="s" x="760" y="352">products, receipts,</text>
+<text class="s" x="760" y="370">reports: all of it</text>
+
+<rect class="box dash" x="744" y="76" width="188" height="112" rx="10"/>
+<text class="h" x="760" y="103">Not there</text>
+<text class="s" x="760" y="126">no Linux, no MMU</text>
+<text class="s" x="760" y="146">no file system, no SQL</text>
+<text class="s" x="760" y="166">no screen, no clock battery</text>
+</svg>

@@ -3,3 +3,4 @@ twister-out*/
 flash.bin
 *.bin
 __pycache__/
+docs/_build/
