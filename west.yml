@@ -1,0 +1,29 @@
+# SPDX-License-Identifier: Apache-2.0
+manifest:
+  remotes:
+    - name: zephyrproject-rtos
+      url-base: https://github.com/zephyrproject-rtos
+    - name: wmilek
+      url-base: https://github.com/wmilek
+
+  projects:
+    # baltadb's own manifest follows Zephyr main. Defining zephyr here first
+    # takes precedence over it, so this workspace always gets the revision the
+    # POS was tested with.
+    - name: zephyr
+      remote: zephyrproject-rtos
+      revision: 0b2eef3fa26e079cbc33f09088ba6bdafaa8abfd
+      import:
+        name-allowlist:
+          - cmsis_6
+          - hal_nordic
+          - zcbor
+          - mbedtls
+          - tf-psa-crypto
+    # Tip of the branch claude/gallant-ramanujan-pg7vuj, which adds the seq
+    # container. Move to main once the branch is merged. The import brings
+    # zephyr-ubi, at the release baltadb's flash backend is written for.
+    - name: baltadb
+      remote: wmilek
+      revision: 8ae650af9a927eabbd2730375a65d17bd7880dc3
+      import: true

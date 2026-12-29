@@ -1,0 +1,58 @@
+# SPDX-License-Identifier: Apache-2.0
+#
+# Options of the POS itself. Shared by the application and its tests.
+
+config POS_CURRENCY
+	string "Currency code printed on receipts"
+	default "PLN"
+	help
+	  Stored in the superblock when the store is created. All amounts have
+	  two decimals.
+
+choice POS_VAT_PRESET
+	prompt "VAT rates of a new store"
+	default POS_VAT_PRESET_PL
+	help
+	  Only the starting point: every rate can be edited in the VAT screen.
+
+config POS_VAT_PRESET_PL
+	bool "Poland: 23 / 8 / 5 / 0 / exempt"
+
+config POS_VAT_PRESET_DE
+	bool "Germany: 19 / 7 / 0 / exempt"
+
+endchoice
+
+config POS_RECEIPTS_PER_PERIOD
+	int "Receipts one sales period can hold"
+	default 5000
+	range 2 100000
+	help
+	  Capacity of the receipt journal between two Z reports. Fixed when a
+	  journal is created, so a change applies from the next Z report.
+
+config POS_JOURNAL_BUDGET_KB
+	int "Flash budget for stored receipts (KiB)"
+	default 4096
+	range 8 65536
+	help
+	  When the stored receipts exceed this, the journal of the oldest closed
+	  period is removed; its Z report stays. If only the open period is left,
+	  sales stop until a Z report is made. Keep it well below the partition
+	  size: removing receipts needs free space too.
+
+config POS_ZREPORTS_MAX
+	int "Z reports the store can hold"
+	default 4000
+	range 2 100000
+
+config POS_AUDIT_KB
+	int "Size of the audit trail (KiB)"
+	default 64
+	range 4 1024
+	help
+	  Oldest events are dropped beyond this.
+
+module = POS
+module-str = POS
+source "subsys/logging/Kconfig.template.log_config"

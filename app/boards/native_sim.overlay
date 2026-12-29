@@ -1,0 +1,33 @@
+/*
+ * SPDX-License-Identifier: Apache-2.0
+ *
+ * The DK's storage: 8 MiB in 64 KB erase blocks, written in units of 4 bytes.
+ * Both sizes are part of baltadb's store format, so a store behaves here as
+ * it does on the board. storage_partition is at 8 MiB, clear of the board's
+ * other partitions.
+ */
+
+/ {
+	aliases {
+		pos-scanner = &uart1;
+	};
+};
+
+/* The barcode scanner: a second pseudo-terminal. */
+&uart1 {
+	status = "okay";
+};
+
+&flashcontroller0 {
+	reg = <0x00000000 DT_SIZE_M(16)>;
+};
+
+&flash0 {
+	reg = <0x00000000 DT_SIZE_M(16)>;
+	erase-block-size = <65536>;
+	write-block-size = <4>;
+};
+
+&storage_partition {
+	reg = <0x00800000 DT_SIZE_M(8)>;
+};
