@@ -72,3 +72,30 @@ html_theme_options = {
         },
     ],
 }
+
+
+def write_sitemap(app, exception):
+    """Write sitemap.xml, for search engines, at the root of the site."""
+    if exception is not None or app.builder.name != "html":
+        return
+    import os
+    from xml.sax.saxutils import escape
+
+    urls = []
+    for doc in sorted(app.env.found_docs):
+        page = app.builder.get_target_uri(doc)
+        if page == "index.html":
+            page = ""
+        elif page.endswith("/index.html"):
+            page = page[: -len("index.html")]
+        urls.append(html_baseurl + page)
+    with open(os.path.join(app.outdir, "sitemap.xml"), "w", encoding="utf-8") as f:
+        f.write('<?xml version="1.0" encoding="UTF-8"?>\n')
+        f.write('<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n')
+        for url in urls:
+            f.write("  <url><loc>%s</loc></url>\n" % escape(url))
+        f.write("</urlset>\n")
+
+
+def setup(app):
+    app.connect("build-finished", write_sitemap)
