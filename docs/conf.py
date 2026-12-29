@@ -23,6 +23,8 @@ exclude_patterns = ["_build", "tools", "Thumbs.db", ".DS_Store"]
 html_theme = "furo"
 html_title = "Balta µPOS"
 html_static_path = ["_static"]
+# Copied to the root of the site as they are: Google's proof of ownership.
+html_extra_path = ["_extra"]
 html_logo = "_static/logo.svg"
 html_favicon = "_static/logo.svg"
 html_css_files = ["pos.css"]
