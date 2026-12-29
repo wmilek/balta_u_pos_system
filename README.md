@@ -113,3 +113,10 @@ pytest balta_u_pos_system/tests/ui --exe build/sim/zephyr/zephyr.exe
 ```
 
 `tests/ui/test_ui.py` says how to build the variant that two of the UI tests need.
+
+## Contributing and license
+
+Changes go through pull requests; see [`CONTRIBUTING.md`](CONTRIBUTING.md). To report
+a vulnerability, see [`SECURITY.md`](SECURITY.md).
+
+Licensed under the [Apache License 2.0](LICENSE).
