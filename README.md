@@ -28,7 +28,7 @@ Set up a workspace once. You need
 on Debian and Ubuntu).
 
 ```sh
-west init -m https://github.com/wmilek/balta_u_pos_system --mr claude/eloquent-bardeen-vengb3 pos-ws
+west init -m https://github.com/wmilek/balta_u_pos_system pos-ws
 cd pos-ws
 west update
 pip install -r zephyr/scripts/requirements-base.txt
