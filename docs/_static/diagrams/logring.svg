@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 336" role="img" aria-labelledby="t d">
+<title id="t">A logring container on flash: a root blob and a chain of record blobs</title>
+<desc id="d">The audit trail as a baltaDB logring. A 56-byte root blob holds the capacity, the size, and the ids of the oldest record and of a waypoint near the end. Each record is its own blob with a 10-byte header that names the next record's reserved id. Appending takes one write; when the log is over its capacity the oldest records are released.</desc>
+<style>
+  text { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-size: 14px; fill: #dbe4ec; }
+  .m { font-family: ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, "DejaVu Sans Mono", "Liberation Mono", monospace; font-size: 12.5px; }
+  .h { font-size: 15px; font-weight: 700; fill: #ffffff; }
+  .s { font-size: 12.5px; fill: #93a2b1; }
+  .e { font-size: 11px; font-weight: 700; letter-spacing: .09em; fill: #93a2b1; }
+  .w { fill: #ffffff; }
+  .card { fill: #0f1620; stroke: #243140; }
+  .box { fill: #17212c; stroke: #33445a; }
+  .in { fill: #0f1620; stroke: #2a394b; }
+  .seq { stroke: #3ddbc0; } .kv { stroke: #ffb454; } .log { stroke: #b9a4ff; }
+  .tseq { fill: #3ddbc0; } .tkv { fill: #ffb454; } .tlog { fill: #b9a4ff; }
+  .hot { fill: #123a37; stroke: #3ddbc0; }
+  .hotkv { fill: #3d2c12; stroke: #ffb454; }
+  .line { stroke: #7d8da0; stroke-width: 1.5; fill: none; }
+  .dash { stroke-dasharray: 5 4; }
+</style>
+<defs>
+  <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M0 0L10 5L0 10z" fill="#7d8da0"/>
+  </marker>
+</defs>
+<rect class="card" x=".5" y=".5" width="959" height="335" rx="14"/>
+<text class="e tlog" x="28" y="34">THE AUDIT TRAIL</text>
+
+<rect class="box log" x="28" y="52" width="210" height="172" rx="10" stroke-width="1.5"/>
+<text class="h" x="42" y="78">root blob</text>
+<text class="s" x="124" y="78">56 bytes</text>
+<text class="m" x="42" y="104">'CLOG'</text>
+<text class="m" x="42" y="124">capacity 64 KiB</text>
+<text class="m" x="42" y="144">live bytes, count</text>
+<text class="m" x="42" y="164">head: the oldest</text>
+<text class="m" x="42" y="184">waypoint: near the end</text>
+<text class="s" x="42" y="210">written every 32nd append</text>
+
+<path class="line" d="M238 138H276" marker-end="url(#a)"/>
+<rect class="box log" x="278" y="92" width="140" height="92" rx="10" stroke-width="1.5"/>
+<text class="m" x="290" y="116">next · len</text>
+<path class="line" d="M278 126H418" stroke="#4a4470"/>
+<text class="m w" x="290" y="148">start</text>
+<text class="s" x="290" y="168">oldest record</text>
+
+<path class="line" d="M418 138H444" marker-end="url(#a)"/>
+<rect class="box log" x="446" y="92" width="140" height="92" rx="10" stroke-width="1.5"/>
+<text class="m" x="458" y="116">next · len</text>
+<path class="line" d="M446 126H586" stroke="#4a4470"/>
+<text class="m w" x="458" y="148">login, 1</text>
+<text class="s" x="458" y="168">operator 1</text>
+
+<path class="line" d="M586 138H612" marker-end="url(#a)"/>
+<rect class="box log" x="614" y="92" width="140" height="92" rx="10" stroke-width="1.5"/>
+<text class="m" x="626" y="116">next · len</text>
+<path class="line" d="M614 126H754" stroke="#4a4470"/>
+<text class="m w" x="626" y="148">Z report, 7</text>
+<text class="s" x="626" y="168">newest record</text>
+
+<path class="line dash" d="M754 138H780" marker-end="url(#a)"/>
+<rect class="box log dash" x="782" y="92" width="150" height="92" rx="10"/>
+<text class="h" x="796" y="124">reserved id</text>
+<text class="s" x="796" y="146">nothing written yet:</text>
+<text class="s" x="796" y="164">the end of the log</text>
+
+<text class="s" x="278" y="210">each record is a blob of its own: a 10-byte header, then one CBOR event</text>
+<rect class="in" x="28" y="246" width="904" height="68" rx="10"/>
+<text class="m w" x="44" y="272">append</text>
+<text class="s" x="160" y="272">write the record at the reserved id, with the next reserved id in its header: 1 write</text>
+<text class="m w" x="44" y="296">full</text>
+<text class="s" x="160" y="296">the write of the root also releases the oldest records, so the log never refuses an event</text>
+</svg>

@@ -1,0 +1,482 @@
+/* SPDX-License-Identifier: Apache-2.0
+ *
+ * What the site adds to the Furo theme: the landing page, and the terminal
+ * that the demonstration and the screen captures are drawn in.
+ */
+
+:root {
+  --pos-term-bg: #121a23;
+  --pos-term-deep: #0b1016;
+  --pos-term-edge: #243140;
+  --pos-term-fg: #c9d4de;
+  --pos-term-dim: #6f7f8f;
+  --pos-term-bright: #ffffff;
+  --pos-term-accent: #3ddbc0;
+  --pos-term-warn: #ffb454;
+  --pos-mono: ui-monospace, "SF Mono", "Cascadia Mono", "JetBrains Mono",
+    "DejaVu Sans Mono", Menlo, Consolas, "Liberation Mono", monospace;
+}
+
+/* -- landing page --------------------------------------------------------- */
+
+/* The landing page is wider than a page of text: it holds an 80-column
+ * terminal. */
+.content:has(.pos-hero) {
+  width: 58em;
+}
+
+.pos-eyebrow {
+  margin: 1.5rem 0 0;
+  font-family: var(--pos-mono);
+  font-size: 0.78rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-brand-content);
+}
+
+.pos-eyebrow + section > h1,
+section:has(> .pos-hero) > h1 {
+  margin-top: 0.6rem;
+  font-size: clamp(2rem, 4.6vw, 3.1rem);
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+  max-width: 17em;
+}
+
+.pos-hero .pos-lead {
+  font-size: 1.15rem;
+  line-height: 1.55;
+  max-width: 44em;
+  color: var(--color-foreground-secondary);
+}
+
+.pos-hero .pos-lead strong {
+  color: var(--color-foreground-primary);
+}
+
+.pos-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin: 1.4rem 0 0.4rem;
+}
+
+.pos-actions a {
+  display: inline-block;
+  padding: 0.55rem 1rem;
+  border: 1px solid var(--color-background-border);
+  border-radius: 8px;
+  font-weight: 600;
+  font-size: 0.95rem;
+  text-decoration: none;
+  color: var(--color-foreground-primary);
+  background: var(--color-background-secondary);
+}
+
+.pos-actions a:hover {
+  border-color: var(--color-brand-primary);
+  color: var(--color-brand-content);
+}
+
+.pos-actions a.pos-primary {
+  background: var(--color-brand-primary);
+  border-color: var(--color-brand-primary);
+  color: var(--color-background-primary);
+}
+
+.pos-actions a.pos-primary:hover {
+  filter: brightness(1.08);
+  color: var(--color-background-primary);
+}
+
+/* The numbers that say "microcontroller". */
+.pos-specs {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9.5em, 1fr));
+  gap: 1px;
+  margin: 1.8rem 0 0.5rem;
+  padding: 0;
+  list-style: none;
+  border: 1px solid var(--color-background-border);
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--color-background-border);
+}
+
+.pos-specs li {
+  margin: 0;
+  padding: 0.85rem 1rem;
+  background: var(--color-background-primary);
+}
+
+.pos-specs b {
+  display: block;
+  font-family: var(--pos-mono);
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--color-foreground-primary);
+  white-space: nowrap;
+}
+
+.pos-specs span {
+  display: block;
+  margin-top: 0.15rem;
+  font-size: 0.8rem;
+  line-height: 1.35;
+  color: var(--color-foreground-secondary);
+}
+
+.pos-demo-note {
+  margin: 0.6rem 0 0;
+  font-size: 0.85rem;
+  color: var(--color-foreground-muted);
+}
+
+.pos-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(19em, 1fr));
+  gap: 0.9rem;
+  margin: 1.2rem 0;
+}
+
+.pos-card {
+  padding: 1rem 1.1rem;
+  border: 1px solid var(--color-background-border);
+  border-radius: 10px;
+  background: var(--color-background-secondary);
+}
+
+.pos-card h3 {
+  margin: 0 0 0.35rem;
+  padding: 0;
+  text-indent: 0;
+  font-size: 1rem;
+}
+
+.pos-card p {
+  margin: 0;
+  font-size: 0.92rem;
+  line-height: 1.5;
+  color: var(--color-foreground-secondary);
+}
+
+.pos-card p + p {
+  margin-top: 0.5rem;
+}
+
+/* -- figures -------------------------------------------------------------- */
+
+.pos-figure {
+  margin: 1.4rem 0;
+}
+
+.pos-figure img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 12px;
+}
+
+.pos-figure figcaption,
+.pos-screen figcaption {
+  margin-top: 0.5rem;
+  font-size: 0.88rem;
+  line-height: 1.45;
+  color: var(--color-foreground-secondary);
+}
+
+/* -- the terminal --------------------------------------------------------- */
+
+.pd,
+.pos-screen .pd-view {
+  border: 1px solid var(--pos-term-edge);
+  border-radius: 12px;
+  background: var(--pos-term-bg);
+  color: var(--pos-term-fg);
+  overflow: hidden;
+}
+
+.pd {
+  margin: 1.2rem 0 0;
+  box-shadow: 0 18px 40px -24px rgba(0, 0, 0, 0.55);
+}
+
+.pos-screen {
+  margin: 1.2rem 0 1.6rem;
+}
+
+.pd-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.5rem 0.9rem;
+  border-bottom: 1px solid var(--pos-term-edge);
+  font-size: 0.8rem;
+}
+
+.pd-dots {
+  flex: none;
+  width: 2.9rem;
+  height: 0.62rem;
+  background:
+    radial-gradient(circle at 0.31rem 50%, #a8544f 0.3rem, transparent 0.33rem),
+    radial-gradient(circle at 1.45rem 50%, #a8873f 0.3rem, transparent 0.33rem),
+    radial-gradient(circle at 2.59rem 50%, #3f8a52 0.3rem, transparent 0.33rem);
+}
+
+.pd-title {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: var(--pos-mono);
+  color: #8a99a8;
+}
+
+.pd-scene {
+  flex: none;
+  font-weight: 600;
+  white-space: pre;
+  color: var(--pos-term-accent);
+}
+
+.pd-view {
+  container-type: inline-size;
+  padding: 0.9rem 0.75rem;
+}
+
+/* 80 columns always fit: a column of these fonts is 0.6 em wide. */
+.pd-screen {
+  position: relative;
+  width: 80ch;
+  height: 32.4em;                 /* 24 rows */
+  margin: 0 auto;
+  overflow: hidden;
+  font-family: var(--pos-mono);
+  font-size: clamp(4px, calc(100cqw / 48.6), 19px);
+  font-variant-ligatures: none;
+  line-height: 1.35;
+}
+
+.pd-row {
+  height: 1.35em;
+  overflow: hidden;
+  white-space: pre;
+}
+
+.pd-s1 { color: var(--pos-term-bright); font-weight: 700; }
+.pd-s2 { color: var(--pos-term-dim); }
+.pd-s4, .pd-s6 { background: var(--pos-term-fg); color: var(--pos-term-bg); }
+.pd-s5 { background: var(--pos-term-bright); color: var(--pos-term-bg); font-weight: 700; }
+
+.pd-l {
+  display: inline-block;
+  width: 1ch;
+  height: 1.35em;
+  vertical-align: top;
+  background-image: linear-gradient(currentColor, currentColor),
+    linear-gradient(currentColor, currentColor);
+  background-repeat: no-repeat;
+  background-size: var(--w, 0) 1px, 1px var(--h, 0);
+  background-position: var(--x, center) center, center var(--y, center);
+}
+
+/* One layer only for the plain lines: a second layer of no height still
+ * leaves a mark at some zoom levels. */
+.pd-l-rl,
+.pd-l-ud {
+  background-image: linear-gradient(currentColor, currentColor);
+  background-position: center;
+}
+.pd-l-rl { background-size: 100% 1px; }
+.pd-l-ud { background-size: 1px 100%; }
+.pd-l-rd { --w: calc(50% + 0.5px); --x: right; --h: calc(50% + 0.5px); --y: bottom; }
+.pd-l-ld { --w: calc(50% + 0.5px); --x: left; --h: calc(50% + 0.5px); --y: bottom; }
+.pd-l-ur { --w: calc(50% + 0.5px); --x: right; --h: calc(50% + 0.5px); --y: top; }
+.pd-l-ul { --w: calc(50% + 0.5px); --x: left; --h: calc(50% + 0.5px); --y: top; }
+.pd-l-urd { --w: calc(50% + 0.5px); --x: right; --h: 100%; }
+.pd-l-uld { --w: calc(50% + 0.5px); --x: left; --h: 100%; }
+.pd-l-rdl { --w: 100%; --h: calc(50% + 0.5px); --y: bottom; }
+.pd-l-url { --w: 100%; --h: calc(50% + 0.5px); --y: top; }
+.pd-l-urdl { --w: 100%; --h: 100%; }
+
+.pd-cursor {
+  display: none;
+  position: absolute;
+  width: 0.85ch;
+  height: 1.1em;
+  margin-top: 0.12em;
+  background: var(--pos-term-accent);
+  animation: pd-blink 1.1s steps(1) infinite;
+}
+
+@keyframes pd-blink {
+  50% { opacity: 0.25; }
+}
+
+.pd-cut {
+  display: none;
+  position: absolute;
+  inset: 0;
+  align-items: center;
+  justify-content: center;
+}
+
+.pd-cut span {
+  padding: 0.7em 1.6em;
+  border: 2px solid var(--pos-term-warn);
+  border-radius: 0.5em;
+  background: var(--pos-term-deep);
+  font-family: var(--font-stack);
+  font-size: 1.5em;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--pos-term-warn);
+}
+
+.pd-is-cut .pd-row { opacity: 0.28; }
+.pd-is-cut .pd-cut { display: flex; }
+
+.pd-foot {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  min-height: 4.4rem;
+  padding: 0.6rem 0.9rem;
+  border-top: 1px solid var(--pos-term-edge);
+}
+
+.pd-foot .pd-caption {
+  flex: 1;
+  margin: 0;
+  font-size: 0.98rem;
+  line-height: 1.4;
+  color: var(--pos-term-bright);
+}
+
+.pd-foot .pd-keys {
+  flex: none;
+  max-width: 45%;
+  padding: 0.3rem 0.6rem;
+  border: 1px solid var(--pos-term-edge);
+  border-radius: 6px;
+  box-shadow: none;
+  background: var(--pos-term-deep);
+  font-family: var(--pos-mono);
+  font-size: 0.8rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--pos-term-fg);
+}
+
+.pd-ctl {
+  display: flex;
+  align-items: stretch;
+  gap: 0.6rem;
+  padding: 0 0.9rem 0.8rem;
+}
+
+.pd-play {
+  flex: none;
+  min-width: 4.6rem;
+  padding: 0.3rem 0.7rem;
+  border: 1px solid var(--pos-term-edge);
+  border-radius: 6px;
+  background: var(--pos-term-deep);
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--pos-term-fg);
+  cursor: pointer;
+}
+
+.pd-play:hover,
+.pd-play:focus-visible {
+  border-color: var(--pos-term-accent);
+  color: var(--pos-term-accent);
+}
+
+.pd-track {
+  flex: 1;
+  display: flex;
+  gap: 4px;
+  min-width: 0;
+}
+
+.pd-seg {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+  padding: 0.3rem 0.5rem;
+  border: 0;
+  border-radius: 6px;
+  overflow: hidden;
+  background: #1b2632;
+  font: inherit;
+  font-size: 0.78rem;
+  text-align: left;
+  color: #8a99a8;
+  cursor: pointer;
+}
+
+.pd-seg:hover,
+.pd-seg:focus-visible,
+.pd-seg.pd-here {
+  color: var(--pos-term-bright);
+}
+
+.pd-fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 0;
+  background: rgba(61, 219, 192, 0.26);
+}
+
+.pd-name {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (max-width: 40em) {
+  .pd-name { font-size: 0; }
+  .pd-seg { padding: 0; }
+  .pd-foot { min-height: 5.6rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pd-cursor { animation: none; }
+}
+
+/* -- tables of the reference pages --------------------------------------- */
+
+article table.docutils td code,
+article table.docutils th code {
+  white-space: nowrap;
+}
+
+.pos-kind {
+  display: inline-block;
+  padding: 0.05em 0.5em;
+  border-radius: 999px;
+  font-family: var(--pos-mono);
+  font-size: 0.82em;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.pos-kind-seq { background: rgba(61, 219, 192, 0.18); color: var(--color-brand-content); }
+.pos-kind-kvhash { background: rgba(255, 180, 84, 0.22); color: #9a5b00; }
+.pos-kind-logring { background: rgba(167, 139, 250, 0.22); color: #5b3fc4; }
+
+@media (prefers-color-scheme: dark) {
+  body:not([data-theme="light"]) .pos-kind-kvhash { color: #ffb454; }
+  body:not([data-theme="light"]) .pos-kind-logring { color: #b9a4ff; }
+}
+
+body[data-theme="dark"] .pos-kind-kvhash { color: #ffb454; }
+body[data-theme="dark"] .pos-kind-logring { color: #b9a4ff; }

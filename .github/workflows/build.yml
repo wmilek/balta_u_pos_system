@@ -3,7 +3,7 @@ name: Build and test
 
 on:
   push:
-    paths-ignore: ['**.md']
+    paths-ignore: ['**.md', 'docs/**', '.github/workflows/docs.yml']
   # Not limited by path: merging requires this check, and a check that is never
   # started would block a pull request that changes only documents.
   pull_request:
